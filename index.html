@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventário · Vento Norte UEA</title>
+<meta name="description" content="Inventário da equipe de foguetemodelismo Vento Norte UEA">
+<meta name="theme-color" content="#070d1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Inventário VN">
+<style>
+  html, body { margin: 0; height: 100%; background: #070d1f; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  #carregando {
+    position: fixed; inset: 0; display: grid; place-items: center; text-align: center;
+    color: #92a0c0; font: 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  #carregando img { width: 72px; height: 72px; border-radius: 50%; display: block; margin: 0 auto 14px; }
+</style>
+</head>
+<body>
+<div id="carregando"><div><img src="icon-192.png" alt="">Carregando inventário…</div></div>
+<iframe id="app" title="Inventário Vento Norte UEA" allow="clipboard-write"></iframe>
+
+<script>
+  // Cole aqui a URL do app da Web (Implantar → Gerenciar implantações), terminando em /exec
+  const APP_URL = 'COLE_AQUI_A_URL_DO_APP';
+
+  const app = document.getElementById('app');
+  app.addEventListener('load', () => {
+    const c = document.getElementById('carregando');
+    if (c) c.remove();
+  });
+  app.src = APP_URL;
+
+  // Guarda o login do app nesta página, para ele não se perder no celular
+  const CHAVES = ['inv_codigo', 'inv_token'];
+  const origemGoogle = o => /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o);
+
+  window.addEventListener('message', e => {
+    if (!origemGoogle(e.origin) || !e.data || !e.source) return;
+    const d = e.data;
+    try {
+      if (d.vn === 'ler') {
+        const dados = {};
+        CHAVES.forEach(k => { const v = localStorage.getItem(k); if (v) dados[k] = v; });
+        e.source.postMessage({ vn: 'dados', dados: dados }, e.origin);
+      } else if (d.vn === 'gravar' && CHAVES.indexOf(d.k) >= 0) {
+        if (d.v) localStorage.setItem(d.k, String(d.v));
+        else localStorage.removeItem(d.k);
+      }
+    } catch (err) {}
+  });
+</script>
+</body>
+</html>
