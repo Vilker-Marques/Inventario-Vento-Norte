@@ -13,49 +13,754 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Inventário VN">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; background: #070d1f; }
-  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
-  #carregando {
-    position: fixed; inset: 0; display: grid; place-items: center; text-align: center;
-    color: #92a0c0; font: 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  :root{
+    --bg:#070d1f;--bg2:#0c1530;--card:#101b38;--card2:#15224a;--line:#1f2d55;
+    --txt:#e9eef9;--sub:#92a0c0;--pri:#ff6a2b;--pri2:#ffae3d;--ceu:#46b8ff;
+    --ok:#34d399;--okbg:rgba(52,211,153,.14);--warn:#fbbf24;--warnbg:rgba(251,191,36,.14);
+    --err:#f87171;--errbg:rgba(248,113,113,.14);
+    --titulo:"Space Grotesk",system-ui,sans-serif;
   }
-  #carregando img { width: 72px; height: 72px; border-radius: 50%; display: block; margin: 0 auto 14px; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);font-size:16px;-webkit-font-smoothing:antialiased}
+
+  /* ---------- Topo ---------- */
+  .hero{position:relative;overflow:hidden;padding:28px 18px 22px;
+    background:
+      linear-gradient(180deg,rgba(7,13,31,.35) 0%,rgba(7,13,31,.88) 72%,var(--bg) 100%),
+      var(--capa, radial-gradient(1200px 400px at 85% -20%,rgba(70,184,255,.35),transparent 60%),
+                  radial-gradient(800px 300px at -10% 120%,rgba(255,106,43,.25),transparent 60%),
+                  linear-gradient(160deg,#0b1736,#070d1f));
+    background-size:cover;background-position:center}
+  .estrelas{position:absolute;inset:0;pointer-events:none;opacity:.7;
+    background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 28% 68%,#cfe7ff,transparent),
+      radial-gradient(1.5px 1.5px at 47% 18%,#fff,transparent),radial-gradient(1px 1px at 63% 52%,#fff,transparent),
+      radial-gradient(1px 1px at 78% 30%,#cfe7ff,transparent),radial-gradient(1.5px 1.5px at 90% 75%,#fff,transparent),
+      radial-gradient(1px 1px at 8% 85%,#fff,transparent),radial-gradient(1px 1px at 55% 88%,#cfe7ff,transparent)}
+  .hero.com-capa{padding-top:96px}
+  .hero.com-capa .estrelas,.hero.com-capa .rastro{display:none}
+  .rastro{position:absolute;right:52px;top:-8px;width:150px;height:132px;opacity:.6;pointer-events:none}
+  .marca{position:relative;display:flex;align-items:center;gap:14px;max-width:720px;margin:0 auto}
+  .logo{width:60px;height:60px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;
+    background:linear-gradient(145deg,var(--pri),var(--pri2));box-shadow:0 0 0 3px rgba(255,255,255,.08),0 8px 24px rgba(255,106,43,.35)}
+  .logo img{width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
+  .logo svg{width:32px;height:32px}
+  .marca h1{font-family:var(--titulo);font-size:23px;margin:0;letter-spacing:.3px}
+  .marca p{margin:2px 0 0;color:var(--sub);font-size:13.5px}
+  .refresh{margin-left:auto;align-self:flex-start;border:1px solid var(--line);background:rgba(16,27,56,.7);color:var(--txt);
+    width:40px;height:40px;border-radius:12px;font-size:19px;cursor:pointer;backdrop-filter:blur(6px)}
+
+  nav.tabs{position:sticky;top:0;z-index:5;background:rgba(7,13,31,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .tabs-in{display:flex;max-width:720px;margin:0 auto;padding:0 10px}
+  .tab{flex:1;border:0;background:none;padding:13px 4px;font-size:15px;font-weight:500;color:var(--sub);border-bottom:3px solid transparent;cursor:pointer;font-family:inherit}
+  .tab.on{color:var(--txt);border-image:linear-gradient(90deg,var(--pri),var(--pri2)) 1}
+
+  main{padding:16px 16px 90px;max-width:720px;margin:0 auto}
+
+  /* ---------- Controles ---------- */
+  input,select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:var(--bg2);color:var(--txt);font-family:inherit;outline:none}
+  input:focus,select:focus{border-color:var(--ceu);box-shadow:0 0 0 3px rgba(70,184,255,.18)}
+  input::placeholder{color:#5f6d8f}
+  label{display:block;font-size:13.5px;color:var(--sub);margin:14px 0 6px;font-weight:500}
+  .btn{width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;margin-top:16px;font-family:inherit;
+    color:#fff;background:linear-gradient(135deg,var(--pri),#ff8a3d);box-shadow:0 6px 18px rgba(255,106,43,.28)}
+  .btn.sec{background:var(--card2);color:var(--txt);box-shadow:none;border:1px solid var(--line);margin-top:10px}
+  .btn:disabled{opacity:.5}
+  .duo{display:flex;gap:10px}
+  .link{display:block;background:none;border:0;color:var(--ceu);font-size:15px;margin:16px auto 0;cursor:pointer;font-family:inherit}
+  .link.perigo{color:var(--err)}
+  .link.curto{display:inline;margin:0;padding:4px 0}
+
+  /* ---------- Resumo ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 0 14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .stat b{display:block;font-family:var(--titulo);font-size:22px}
+  .stat span{color:var(--sub);font-size:12.5px}
+  .stat.e b{color:var(--warn)} .stat.x b{color:var(--err)}
+
+  .chips{display:flex;gap:8px;margin:12px 0;overflow-x:auto;padding-bottom:2px}
+  .chip{border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;color:var(--sub);white-space:nowrap;font-family:inherit}
+  .chip.on{background:rgba(255,106,43,.15);border-color:var(--pri);color:var(--txt)}
+
+  /* ---------- Cartões ---------- */
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px 13px 18px;margin-bottom:10px;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ok)}
+  .card.st-e::before{background:var(--warn)} .card.st-x::before{background:var(--err)} .card.neutro::before{background:var(--line)}
+  .card.clic{cursor:pointer;transition:transform .08s,border-color .15s}
+  .card.clic:active{transform:scale(.99)}
+  .card.clic:hover{border-color:#2c3d70}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .nome{font-weight:600}
+  .sub{color:var(--sub);font-size:14px;margin-top:4px}
+  .pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .pill.d{background:var(--okbg);color:var(--ok)} .pill.e{background:var(--warnbg);color:var(--warn)}
+  .pill.x{background:var(--errbg);color:var(--err)} .pill.s{background:rgba(255,174,61,.16);color:var(--pri2)}
+  .vazio{text-align:center;color:var(--sub);padding:44px 10px;line-height:1.6}
+  .vazio svg{width:54px;height:54px;opacity:.6;margin-bottom:6px}
+  h3{font-family:var(--titulo);font-size:17px;margin:26px 0 10px}
+  .painel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .painel h2{font-family:var(--titulo);margin:0 0 4px;font-size:20px}
+
+  /* ---------- Janela de baixo ---------- */
+  .modal{position:fixed;inset:0;background:rgba(2,6,18,.65);display:none;align-items:flex-end;justify-content:center;z-index:10;backdrop-filter:blur(2px)}
+  .modal.on{display:flex}
+  .folha{background:var(--bg2);border:1px solid var(--line);border-bottom:0;width:100%;max-width:720px;border-radius:20px 20px 0 0;padding:10px 18px 28px;max-height:92vh;overflow:auto;animation:sobe .18s ease-out}
+  .folha::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 14px}
+  @keyframes sobe{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+  .folha h2{font-family:var(--titulo);margin:0;font-size:20px}
+  .det{font-size:15px;margin:7px 0}
+  .det b{color:var(--sub);font-weight:500}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#f2f5fb;color:#0b1430;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:500;display:none;z-index:20;max-width:90%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .oculto{display:none}
+  .rodape{text-align:center;color:#4f5d80;font-size:12px;margin-top:30px}
+  .codigo-in{font-size:26px;letter-spacing:10px;text-align:center;font-family:var(--titulo)}
+  .tag{display:inline-block;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-top:6px}
+  .grupo{display:flex;gap:8px;flex-wrap:wrap}
+  .grupo .btn{flex:1;min-width:130px;margin-top:10px}
+  .btn.perigo{background:var(--errbg);color:var(--err);border:1px solid rgba(248,113,113,.35);box-shadow:none}
+  .aviso-box{background:rgba(70,184,255,.08);border:1px solid rgba(70,184,255,.25);color:#cfe7ff;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px;line-height:1.45}
 </style>
 </head>
 <body>
-<div id="carregando"><div><img src="icon-192.png" alt="">Carregando inventário…</div></div>
-<iframe id="app" title="Inventário Vento Norte UEA" allow="clipboard-write"></iframe>
+
+<header class="hero" id="hero">
+  <div class="estrelas"></div>
+  <!-- trajetória decorativa (desenho original) -->
+  <svg class="rastro" viewBox="0 0 170 150" fill="none" aria-hidden="true">
+    <path d="M8 146 C 50 120, 90 90, 128 38" stroke="url(#g1)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7"/>
+    <g transform="translate(128 38) rotate(38)">
+      <path d="M0 -20 C 6 -12, 7 -2, 6 8 L -6 8 C -7 -2, -6 -12, 0 -20 Z" fill="#e9eef9"/>
+      <circle cx="0" cy="-6" r="2.6" fill="#46b8ff"/>
+      <path d="M-6 3 L -11 11 L -6 9 Z M6 3 L 11 11 L 6 9 Z" fill="#ff6a2b"/>
+      <path d="M-3.5 9 Q 0 22 3.5 9 Z" fill="#ffae3d"/>
+    </g>
+    <defs><linearGradient id="g1" x1="0" y1="150" x2="130" y2="40"><stop stop-color="#ff6a2b" stop-opacity="0"/><stop offset="1" stop-color="#ffae3d"/></linearGradient></defs>
+  </svg>
+  <div class="marca">
+    <div class="logo" id="logo">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M16 3 C 20 7, 21 13, 20 20 L 12 20 C 11 13, 12 7, 16 3 Z" fill="#fff"/>
+        <circle cx="16" cy="12" r="2.4" fill="#0b1736"/>
+        <path d="M12 16 L 8 23 L 12 21.5 Z M20 16 L 24 23 L 20 21.5 Z" fill="#0b1736"/>
+        <path d="M13.5 21 Q 16 30 18.5 21 Z" fill="#fff" opacity=".85"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Vento Norte UEA</h1>
+      <p id="saudacao">Inventário da equipe · Foguetemodelismo</p>
+    </div>
+    <button class="refresh" id="atualizar" title="Atualizar" aria-label="Atualizar" hidden>⟳</button>
+  </div>
+</header>
+
+<!-- Tela de entrada -->
+<div id="telaLogin" hidden>
+  <main><div class="painel" id="loginBox"></div></main>
+</div>
+
+<!-- App -->
+<div id="telaApp" hidden>
+  <nav class="tabs">
+    <div class="tabs-in">
+      <button class="tab on" data-v="itens">Itens</button>
+      <button class="tab" data-v="novo">+ Novo</button>
+      <button class="tab" data-v="hist">Histórico</button>
+      <button class="tab" data-v="admin" id="tabAdmin" hidden>Admin</button>
+    </div>
+  </nav>
+
+  <main>
+    <section id="v-itens">
+      <div class="stats">
+        <div class="stat"><b id="sTotal">–</b><span>itens</span></div>
+        <div class="stat e"><b id="sEmp">–</b><span>emprestados</span></div>
+        <div class="stat x"><b id="sEsg">–</b><span>esgotados</span></div>
+      </div>
+      <input id="busca" type="search" placeholder="Buscar por nome, ID, local ou pessoa">
+      <div class="chips">
+        <button class="chip on" data-f="todos">Todos</button>
+        <button class="chip" data-f="Disponível">Disponíveis</button>
+        <button class="chip" data-f="Emprestado">Emprestados</button>
+        <button class="chip" data-f="Esgotado">Esgotados</button>
+      </div>
+      <div id="lista"><div class="vazio">Carregando…</div></div>
+    </section>
+
+    <section id="v-novo" hidden>
+      <div class="painel">
+        <h2>Cadastrar item</h2>
+        <label for="nNome">Nome do item</label>
+        <input id="nNome" maxlength="200" placeholder="Ex.: Multímetro digital">
+        <label for="nPos">Posição (onde fica guardado)</label>
+        <input id="nPos" maxlength="200" placeholder="Ex.: Armário A – Prateleira 1">
+        <label for="nTipo">Como é controlado</label>
+        <select id="nTipo">
+          <option value="Unitário">Unitário – é emprestado e devolvido</option>
+          <option value="Quantidade">Por quantidade – peso, unidades, metros…</option>
+        </select>
+        <div id="nQtdBox" class="oculto">
+          <div class="duo">
+            <div style="flex:2"><label for="nQtd">Quantidade total</label><input id="nQtd" inputmode="decimal" placeholder="Ex.: 1000"></div>
+            <div style="flex:1"><label for="nUnid">Unidade</label><input id="nUnid" maxlength="20" value="g"></div>
+          </div>
+        </div>
+        <label for="nObs">Observações (opcional)</label>
+        <input id="nObs" maxlength="200">
+        <button class="btn" id="salvarNovo">Cadastrar item</button>
+      </div>
+    </section>
+
+    <section id="v-hist" hidden>
+      <div class="row">
+        <h3 style="margin:4px 0 10px">Minhas movimentações</h3>
+        <button class="link curto" id="sairConta">Sair da conta</button>
+      </div>
+      <div id="meuHist"><div class="vazio">Carregando…</div></div>
+    </section>
+
+    <section id="v-admin" hidden>
+      <h3 style="margin-top:4px">Histórico da equipe</h3>
+      <input id="buscaHist" type="search" placeholder="Filtrar por item, pessoa, e-mail, setor ou local">
+      <div id="hist" style="margin-top:12px"><div class="vazio">Carregando…</div></div>
+
+      <h3>Gerenciar membro</h3>
+      <div class="painel">
+        <label for="gEmail" style="margin-top:0">E-mail do membro</label>
+        <input id="gEmail" type="email" inputmode="email" placeholder="email@exemplo.com">
+        <div class="grupo">
+          <button class="btn sec" id="gAdmin">Tornar admin</button>
+          <button class="btn sec" id="gTirar">Tirar admin</button>
+        </div>
+        <button class="btn perigo" id="gLiberar">Liberar nome (novo cadastro)</button>
+        <p class="sub">“Liberar nome” desvincula o e-mail. O nome volta a aparecer no primeiro acesso, para a pessoa se cadastrar de novo.</p>
+      </div>
+
+      <h3>Adicionar membro</h3>
+      <div class="painel">
+        <label for="aSetor" style="margin-top:0">Setor</label>
+        <select id="aSetor"></select>
+        <label for="aNome">Nome</label>
+        <input id="aNome" maxlength="80">
+        <button class="btn sec" id="aAdd">Adicionar membro</button>
+      </div>
+    </section>
+
+    <p class="rodape">Vento Norte UEA · Universidade do Estado do Amazonas</p>
+  </main>
+</div>
+
+<div class="modal" id="modal"><div class="folha" id="folha"></div></div>
+<div class="toast" id="toast"></div>
 
 <script>
-  // Cole aqui a URL do app da Web (Implantar → Gerenciar implantações), terminando em /exec
-  const APP_URL = 'https://script.google.com/macros/s/AKfycbzfL44ZMb8c--Aw1Q0a-ByVbbms4spdCe3R8oB4QGK9D1BSOyWH5XkX43tyuBBoA449/exec';
+  // URL do app da Web do Apps Script (Implantar → Gerenciar implantações), terminando em /exec
+  const API = 'COLE_AQUI_A_URL_DO_APP';
 
-  const app = document.getElementById('app');
-  app.addEventListener('load', () => {
-    const c = document.getElementById('carregando');
-    if (c) c.remove();
-  });
-  app.src = APP_URL;
+  const SETORES_PADRAO = ['Marketing', 'Aerodinâmica e Estruturas', 'Propulsão', 'Sistemas', 'Gestão'];
+  let dados = { itens: [], me: null, visual: {} };
+  let adm = { movs: [] };
+  let filtro = 'todos';
+  let ocupado = false;
+  let login = { etapa: 'email', email: '', livres: {}, ultimo: null };
+  const $ = id => document.getElementById(id);
 
-  // Guarda o login do app nesta página, para ele não se perder no celular
-  const CHAVES = ['inv_codigo', 'inv_token'];
-  const origemGoogle = o => /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o);
+  // Memória do aparelho (login e código da equipe)
+  const memoria = {
+    ler(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+    gravar(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+  };
 
-  window.addEventListener('message', e => {
-    if (!origemGoogle(e.origin) || !e.data || !e.source) return;
-    const d = e.data;
+  let codigo = '';
+  let token = '';
+
+  const ICONE_VAZIO = `<svg viewBox="0 0 64 64" fill="none"><path d="M32 6 C 40 14, 42 26, 40 40 L 24 40 C 22 26, 24 14, 32 6 Z" stroke="#92a0c0" stroke-width="2.5"/><circle cx="32" cy="22" r="4" stroke="#92a0c0" stroke-width="2.5"/><path d="M24 32 L 16 46 L 24 43 M40 32 L 48 46 L 40 43 M28 44 Q 32 58 36 44" stroke="#92a0c0" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function num(n) { return Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 3 }); }
+  const https = u => typeof u === 'string' && /^https:\/\/[^\s"'()<>\\]+$/.test(u);
+
+  // Conversa com a planilha. Não envia nenhum cookie do Google, então funciona
+  // mesmo com várias contas Google logadas no celular.
+  async function chamar(fn, ...args) {
+    let resp;
     try {
-      if (d.vn === 'ler') {
-        const dados = {};
-        CHAVES.forEach(k => { const v = localStorage.getItem(k); if (v) dados[k] = v; });
-        e.source.postMessage({ vn: 'dados', dados: dados }, e.origin);
-      } else if (d.vn === 'gravar' && CHAVES.indexOf(d.k) >= 0) {
-        if (d.v) localStorage.setItem(d.k, String(d.v));
-        else localStorage.removeItem(d.k);
+      resp = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn: fn, codigo: codigo, token: token, args: args }),
+        credentials: 'omit',
+        redirect: 'follow'
+      });
+    } catch (e) {
+      throw new Error('Sem conexão com o servidor. Verifique a internet e tente de novo.');
+    }
+    let d;
+    try { d = await resp.json(); }
+    catch (e) { throw new Error('O servidor não respondeu direito. Confira a URL da API no index.html.'); }
+    if (!d.ok) throw new Error(d.erro);
+    return d.r;
+  }
+
+  function aviso(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(aviso.t);
+    aviso.t = setTimeout(() => { t.style.display = 'none'; }, 3800);
+  }
+
+  function tratarErro(e) {
+    const msg = String((e && e.message) || e).replace(/^(Exception|Error):\s*/, '');
+    if (msg.indexOf('Código de acesso') !== -1) { pedirCodigoEquipe(msg); return; }
+    if (msg.indexOf('Sessão expirada') !== -1) { encerrarLocal(); }
+    aviso(msg);
+  }
+
+  // Desativa o botão enquanto a ação roda
+  async function passo(botao, fn) {
+    if (botao) botao.disabled = true;
+    ocupado = true;
+    try { await fn(); }
+    catch (e) { tratarErro(e); }
+    finally { ocupado = false; if (botao && document.body.contains(botao)) botao.disabled = false; }
+  }
+
+  async function carregar(forcar) {
+    if (ocupado && !forcar) return; // evita atualizar no meio de uma ação
+    try {
+      const r = await chamar('carregar');
+      aplicarVisual(r.visual);
+      if (r.precisaLogin) { mostrarLogin(); return; }
+      dados = r;
+      mostrarApp();
+      renderItens();
+    } catch (e) { tratarErro(e); }
+  }
+
+  // Logo e foto de capa definidas no menu "Inventário" da planilha
+  function aplicarVisual(v) {
+    v = v || {};
+    if (https(v.logo) && aplicarVisual.logo !== v.logo) {
+      aplicarVisual.logo = v.logo;
+      const img = new Image();
+      img.alt = 'Logo Vento Norte UEA';
+      img.onload = () => { $('logo').innerHTML = ''; $('logo').appendChild(img); };
+      img.src = v.logo;
+    }
+    if (https(v.capa) && aplicarVisual.capa !== v.capa) {
+      aplicarVisual.capa = v.capa;
+      $('hero').style.setProperty('--capa', `url("${v.capa}")`);
+      $('hero').classList.add('com-capa');
+    }
+  }
+
+  // ---------- Entrada (login) ----------
+
+  function mostrarLogin() {
+    const jaVisivel = !$('telaLogin').hidden;
+    $('telaApp').hidden = true;
+    $('telaLogin').hidden = false;
+    $('atualizar').hidden = true;
+    $('saudacao').textContent = 'Inventário da equipe · Foguetemodelismo';
+    if (!jaVisivel) renderLogin();
+  }
+
+  function mostrarApp() {
+    $('telaLogin').hidden = true;
+    $('telaApp').hidden = false;
+    $('atualizar').hidden = false;
+    const me = dados.me;
+    $('saudacao').textContent = `Olá, ${me.nome} · ${me.setor}`;
+    $('tabAdmin').hidden = !me.admin;
+    if (!me.admin && !$('v-admin').hidden) abrirAba('itens');
+  }
+
+  function tratarPasso(r) {
+    if (r.token) { entrar(r.token); return; }
+    login.etapa = r.etapa;
+    if (r.livres) login.livres = r.livres;
+    renderLogin();
+  }
+
+  function entrar(t) {
+    token = t;
+    memoria.gravar('inv_token', t);
+    login = { etapa: 'email', email: '', livres: {}, ultimo: null };
+    $('telaLogin').hidden = true;
+    carregar(true);
+  }
+
+  function renderLogin() {
+    const b = $('loginBox');
+
+    if (login.etapa === 'cadastro') {
+      const setores = Object.keys(login.livres);
+      b.innerHTML = `<h2>Primeiro acesso</h2>
+        <span class="tag">${esc(login.email)}</span>
+        <label for="lSetor">Seu setor</label>
+        <select id="lSetor"><option value="">Selecione…</option>${setores.map(s => `<option>${esc(s)}</option>`).join('')}</select>
+        <label for="lNome">Seu nome</label>
+        <select id="lNome" disabled><option value="">Selecione o setor primeiro</option></select>
+        <p class="sub" id="lAviso"></p>
+        <div class="aviso-box">Depois de cadastrado, seu nome fica vinculado a este e-mail e não aparece mais para ninguém.</div>
+        <button class="btn" id="lOk">Cadastrar</button>
+        <button class="link" id="lVoltar">Usar outro e-mail</button>`;
+      const preencher = () => {
+        const s = $('lSetor').value;
+        const nomes = login.livres[s] || [];
+        const sel = $('lNome');
+        sel.disabled = !s || !nomes.length;
+        sel.innerHTML = !s ? '<option value="">Selecione o setor primeiro</option>'
+          : nomes.length ? '<option value="">Selecione…</option>' + nomes.map(n => `<option>${esc(n)}</option>`).join('')
+          : '<option value="">Nenhum nome disponível</option>';
+        $('lAviso').textContent = s && !nomes.length
+          ? 'Todos os nomes desse setor já foram cadastrados. Se o seu não aparece, fale com um admin.' : '';
+      };
+      $('lSetor').onchange = preencher;
+      $('lVoltar').onclick = () => { login.etapa = 'email'; renderLogin(); };
+      $('lOk').onclick = () => {
+        const setor = $('lSetor').value, nome = $('lNome').value;
+        if (!setor || !nome) { aviso('Selecione seu setor e seu nome.'); return; }
+        login.ultimo = ['solicitarCadastro', login.email, setor, nome];
+        passo($('lOk'), async () => tratarPasso(await chamar(...login.ultimo)));
+      };
+      return;
+    }
+
+    if (login.etapa === 'codigo') {
+      b.innerHTML = `<h2>Confirme seu e-mail</h2>
+        <p class="det">Enviamos um código de 6 dígitos para <b style="color:var(--txt)">${esc(login.email)}</b>. Veja também a caixa de spam.</p>
+        <input id="lCod" class="codigo-in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+        <button class="btn" id="lOk">Confirmar</button>
+        <div class="row" style="justify-content:center;gap:24px">
+          <button class="link" id="lReenviar">Reenviar código</button>
+          <button class="link" id="lVoltar">Trocar e-mail</button>
+        </div>`;
+      $('lCod').focus();
+      $('lVoltar').onclick = () => { login.etapa = 'email'; renderLogin(); };
+      $('lReenviar').onclick = () => passo($('lReenviar'), async () => {
+        await chamar(...(login.ultimo || ['iniciarLogin', login.email]));
+        aviso('Código reenviado.');
+      });
+      const confirmar = () => passo($('lOk'), async () =>
+        tratarPasso(await chamar('confirmarCodigo', login.email, $('lCod').value)));
+      $('lOk').onclick = confirmar;
+      $('lCod').oninput = () => { if ($('lCod').value.replace(/\D/g, '').length === 6) confirmar(); };
+      return;
+    }
+
+    // etapa e-mail
+    b.innerHTML = `<h2>Entrar</h2>
+      <p class="det" style="color:var(--sub)">Use seu e-mail. No primeiro acesso você escolhe seu setor e seu nome; depois é só entrar com o mesmo e-mail.</p>
+      <label for="lEmail">E-mail</label>
+      <input id="lEmail" type="email" autocomplete="email" inputmode="email" value="${esc(login.email)}" placeholder="seuemail@exemplo.com">
+      <button class="btn" id="lOk">Continuar</button>`;
+    const continuar = () => {
+      login.email = $('lEmail').value.trim();
+      if (!login.email) { aviso('Informe seu e-mail.'); return; }
+      login.ultimo = ['iniciarLogin', login.email];
+      passo($('lOk'), async () => tratarPasso(await chamar(...login.ultimo)));
+    };
+    $('lOk').onclick = continuar;
+    $('lEmail').onkeydown = e => { if (e.key === 'Enter') continuar(); };
+  }
+
+  function encerrarLocal() {
+    token = '';
+    memoria.gravar('inv_token', '');
+    dados = { itens: [], me: null, visual: dados.visual };
+    adm = { movs: [] };
+    fecharModal();
+    login = { etapa: 'email', email: '', livres: {}, ultimo: null };
+    $('telaLogin').hidden = true;
+    mostrarLogin();
+  }
+
+  function pedirCodigoEquipe(msg) {
+    abrirModal(`<h2>Código da equipe</h2>
+      <p class="det">${codigo ? esc(msg) : 'Digite o código da equipe para usar o inventário.'}</p>
+      <input id="cod" type="password" autocomplete="off">
+      <button class="btn" id="entrar">Entrar</button>`, true);
+    $('entrar').onclick = () => {
+      codigo = $('cod').value.trim();
+      memoria.gravar('inv_codigo', codigo);
+      fecharModal();
+      carregar();
+    };
+  }
+
+  // ---------- Itens ----------
+
+  function renderItens() {
+    const q = $('busca').value.trim().toLowerCase();
+    $('sTotal').textContent = dados.itens.length;
+    $('sEmp').textContent = dados.itens.filter(i => i.status === 'Emprestado').length;
+    $('sEsg').textContent = dados.itens.filter(i => i.status === 'Esgotado').length;
+
+    if (!dados.itens.length) {
+      $('lista').innerHTML = `<div class="vazio">${ICONE_VAZIO}<br>Nenhum item cadastrado ainda.<br>Use a aba “+ Novo”.</div>`;
+      return;
+    }
+    const lista = dados.itens.filter(i =>
+      (filtro === 'todos' || i.status === filtro) &&
+      (!q || [i.id, i.nome, i.local, i.posicao, i.comQuem].join(' ').toLowerCase().includes(q)));
+    if (!lista.length) { $('lista').innerHTML = '<div class="vazio">Nada encontrado.</div>'; return; }
+
+    $('lista').innerHTML = lista.map(i => {
+      let pill, sub, st;
+      if (i.tipo === 'Quantidade') {
+        st = i.qtd > 0 ? 'st-d' : 'st-x';
+        pill = `<span class="pill ${i.qtd > 0 ? 'd' : 'x'}">${i.qtd > 0 ? esc(num(i.qtd) + ' ' + i.unidade) : 'Esgotado'}</span>`;
+        sub = `📍 ${esc(i.local)}`;
+      } else {
+        const e = i.status === 'Emprestado';
+        st = e ? 'st-e' : 'st-d';
+        pill = `<span class="pill ${e ? 'e' : 'd'}">${esc(i.status)}</span>`;
+        sub = e ? `Com ${esc(i.comQuem)} desde ${esc(i.desde)}` : `📍 ${esc(i.local)}`;
       }
-    } catch (err) {}
+      return `<div class="card clic ${st}" data-id="${esc(i.id)}">
+        <div class="row"><div class="nome">${esc(i.nome)}</div>${pill}</div>
+        <div class="sub">${esc(i.id)} · ${sub}</div></div>`;
+    }).join('');
+  }
+
+  // ---------- Janela de baixo (modal) ----------
+
+  function abrirModal(html, travado) {
+    $('folha').innerHTML = html;
+    $('folha').dataset.travado = travado ? '1' : '';
+    $('modal').classList.add('on');
+  }
+  function fecharModal() { $('modal').classList.remove('on'); $('folha').innerHTML = ''; }
+  $('modal').addEventListener('click', e => {
+    if (e.target === $('modal') && $('folha').dataset.travado !== '1') fecharModal();
   });
+
+  function executar(botao, fn, args, msgOk) {
+    return passo(botao, async () => {
+      dados = await chamar(fn, ...args);
+      fecharModal(); renderItens(); aviso(msgOk);
+    });
+  }
+
+  function abrirItem(id) {
+    const i = dados.itens.find(x => x.id === id);
+    if (!i) return;
+    const porQtd = i.tipo === 'Quantidade';
+    const e = i.status === 'Emprestado';
+    const pill = porQtd
+      ? `<span class="pill ${i.qtd > 0 ? 'd' : 'x'}">${i.qtd > 0 ? 'Disponível' : 'Esgotado'}</span>`
+      : `<span class="pill ${e ? 'e' : 'd'}">${esc(i.status)}</span>`;
+
+    let html = `<div class="row"><h2>${esc(i.nome)}</h2>${pill}</div>
+      <p class="det"><b>ID:</b> ${esc(i.id)}</p>
+      <p class="det"><b>Posição cadastrada:</b> ${esc(i.posicao)}</p>
+      <p class="det"><b>Local atual:</b> ${esc(i.local)}</p>`;
+    if (porQtd) html += `<p class="det"><b>Quantidade disponível:</b> ${esc(num(i.qtd) + ' ' + i.unidade)}</p>`;
+    if (e) html += `<p class="det"><b>Desde:</b> ${esc(i.desde)}</p>`;
+    if (i.obs) html += `<p class="det"><b>Obs.:</b> ${esc(i.obs)}</p>`;
+
+    if (porQtd) {
+      html += `<label for="mQtd">Quantidade (${esc(i.unidade)})</label>
+        <input id="mQtd" inputmode="decimal" placeholder="Ex.: 50">
+        <div class="duo"><button class="btn" id="acao">Retirar</button><button class="btn sec" id="repor" style="margin-top:16px">Repor</button></div>`;
+    } else if (e) {
+      html += `<label for="mLocal">Onde você está guardando?</label>
+        <input id="mLocal" maxlength="200" placeholder="Vazio = ${esc(i.posicao)}">
+        <button class="btn" id="acao">Devolver</button>`;
+    } else {
+      html += `<button class="btn" id="acao">Pegar emprestado</button>`;
+    }
+    html += `<p class="sub" style="text-align:center">Fica registrado em nome de ${esc(dados.me.nome)}.</p>
+      <button class="btn sec" id="fechar">Cancelar</button>
+      <div class="row" style="justify-content:center;gap:24px">
+        <button class="link" id="editar">Editar dados</button>
+        <button class="link perigo" id="remover">Remover item</button>
+      </div>`;
+    abrirModal(html);
+
+    $('fechar').onclick = fecharModal;
+    $('editar').onclick = () => editarItem(i);
+
+    if (porQtd) {
+      const mover = (botao, fn, msg) => {
+        const q = $('mQtd').value.trim();
+        if (!q) { aviso('Informe a quantidade.'); return; }
+        executar(botao, fn, [i.id, q], msg);
+      };
+      $('acao').onclick = () => mover($('acao'), 'retirarQuantidade', 'Retirada registrada.');
+      $('repor').onclick = () => mover($('repor'), 'reporQuantidade', 'Reposição registrada.');
+    } else {
+      $('acao').onclick = () => {
+        if (e) executar($('acao'), 'devolver', [i.id, $('mLocal').value.trim()], 'Devolução registrada.');
+        else executar($('acao'), 'pegar', [i.id], 'Retirada registrada.');
+      };
+    }
+
+    let confirmar = false;
+    $('remover').onclick = () => {
+      if (!confirmar) {
+        confirmar = true;
+        $('remover').textContent = 'Toque de novo para confirmar';
+        return;
+      }
+      executar($('remover'), 'removerItem', [i.id], 'Item removido.');
+    };
+  }
+
+  function editarItem(i) {
+    const porQtd = i.tipo === 'Quantidade';
+    abrirModal(`<h2>Editar ${esc(i.id)}</h2>
+      <label for="eNome">Nome do item</label><input id="eNome" maxlength="200" value="${esc(i.nome)}">
+      <label for="ePos">Posição cadastrada</label><input id="ePos" maxlength="200" value="${esc(i.posicao)}">
+      ${porQtd ? `<label for="eUnid">Unidade</label><input id="eUnid" maxlength="20" value="${esc(i.unidade)}">` : ''}
+      <label for="eObs">Observações</label><input id="eObs" maxlength="200" value="${esc(i.obs)}">
+      <button class="btn" id="salvarEd">Salvar</button>
+      <button class="btn sec" id="fechar">Cancelar</button>`);
+    $('fechar').onclick = fecharModal;
+    $('salvarEd').onclick = () => executar($('salvarEd'), 'editarItem',
+      [i.id, $('eNome').value, $('ePos').value, $('eObs').value, porQtd ? $('eUnid').value : ''], 'Item atualizado.');
+  }
+
+  // ---------- Históricos ----------
+
+  function cartaoMov(m, comQuem) {
+    const cor = m.tipo === 'Item removido' ? 'x'
+      : (m.tipo === 'Devolução' || m.tipo === 'Reposição' || m.tipo === 'Cadastro') ? 'd'
+      : m.tipo === 'Edição' ? 'neutro' : 'e';
+    const pillCor = cor === 'neutro' ? 's' : cor;
+    const qtd = m.qtd != null
+      ? `<div class="sub">${esc(num(m.qtd) + ' ' + m.unidade)}${m.saldo != null ? ' · saldo ' + esc(num(m.saldo) + ' ' + m.unidade) : ''}</div>` : '';
+    const quem = comQuem
+      ? `<div class="sub">${esc(m.pessoa)}${m.setor ? ' · ' + esc(m.setor) : ''}${m.email ? ' · ' + esc(m.email) : ''}</div>` : '';
+    return `<div class="card ${cor === 'neutro' ? 'neutro' : 'st-' + cor}">
+      <div class="row"><div class="nome">${esc(m.item)} <span class="sub">${esc(m.id)}</span></div><span class="pill ${pillCor}">${esc(m.tipo)}</span></div>
+      <div class="sub">${esc(m.data)}</div>${quem}
+      <div class="sub">${esc(m.de)} → ${esc(m.para)}</div>${qtd}</div>`;
+  }
+
+  async function carregarMeuHist() {
+    try {
+      const r = await chamar('meuHistorico');
+      $('meuHist').innerHTML = r.movs.length
+        ? r.movs.map(m => cartaoMov(m, false)).join('')
+        : '<div class="vazio">Você ainda não fez nenhuma movimentação.</div>';
+    } catch (e) { tratarErro(e); }
+  }
+
+  async function carregarAdmin() {
+    try {
+      adm = await chamar('carregarAdmin');
+      renderHistAdmin();
+    } catch (e) { tratarErro(e); }
+  }
+
+  function renderHistAdmin() {
+    const q = $('buscaHist').value.trim().toLowerCase();
+    const l = adm.movs.filter(m =>
+      !q || [m.id, m.item, m.pessoa, m.email, m.setor, m.de, m.para, m.tipo].join(' ').toLowerCase().includes(q));
+    $('hist').innerHTML = l.length ? l.map(m => cartaoMov(m, true)).join('') : '<div class="vazio">Sem movimentações.</div>';
+  }
+
+  function acaoAdmin(botao, fn, args, limpar) {
+    passo(botao, async () => {
+      const r = await chamar(fn, ...args);
+      aviso(r.msg);
+      if (limpar) limpar();
+    });
+  }
+
+  // ---------- Abas e eventos ----------
+
+  function abrirAba(v) {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+    ['itens', 'novo', 'hist', 'admin'].forEach(x => { $('v-' + x).hidden = x !== v; });
+    if (v === 'hist') carregarMeuHist();
+    if (v === 'admin') carregarAdmin();
+  }
+
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => abrirAba(b.dataset.v));
+
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    filtro = c.dataset.f;
+    document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c));
+    renderItens();
+  });
+
+  $('busca').oninput = renderItens;
+  $('buscaHist').oninput = renderHistAdmin;
+  $('lista').onclick = e => { const c = e.target.closest('.card'); if (c) abrirItem(c.dataset.id); };
+  $('nTipo').onchange = () => { $('nQtdBox').classList.toggle('oculto', $('nTipo').value !== 'Quantidade'); };
+  $('aSetor').innerHTML = SETORES_PADRAO.map(s => `<option>${esc(s)}</option>`).join('');
+
+  $('atualizar').onclick = () => {
+    carregar();
+    if (!$('v-hist').hidden) carregarMeuHist();
+    if (!$('v-admin').hidden) carregarAdmin();
+    aviso('Atualizando…');
+  };
+
+  let confirmarSair = false;
+  $('sairConta').onclick = () => {
+    if (!confirmarSair) { confirmarSair = true; $('sairConta').textContent = 'Toque de novo para sair'; return; }
+    confirmarSair = false;
+    $('sairConta').textContent = 'Sair da conta';
+    chamar('sair').catch(() => {});
+    encerrarLocal();
+  };
+
+  $('salvarNovo').onclick = () => {
+    const nome = $('nNome').value.trim(), pos = $('nPos').value.trim();
+    const tipo = $('nTipo').value;
+    if (!nome || !pos) { aviso('Informe o nome e a posição do item.'); return; }
+    if (tipo === 'Quantidade' && !$('nQtd').value.trim()) { aviso('Informe a quantidade total.'); return; }
+    passo($('salvarNovo'), async () => {
+      const r = await chamar('adicionarItem', nome, pos, $('nObs').value.trim(), tipo, $('nQtd').value, $('nUnid').value);
+      dados = r;
+      ['nNome', 'nPos', 'nObs', 'nQtd'].forEach(id => { $(id).value = ''; });
+      renderItens();
+      abrirAba('itens');
+      aviso(`Item cadastrado: ${r.novoId}`);
+    });
+  };
+
+  // Admin: gerenciar membro pelo e-mail
+  const gEmail = () => {
+    const v = $('gEmail').value.trim();
+    if (!v) aviso('Informe o e-mail do membro.');
+    return v;
+  };
+  $('gAdmin').onclick = () => { const v = gEmail(); if (v) acaoAdmin($('gAdmin'), 'definirAdmin', [v, true]); };
+  $('gTirar').onclick = () => { const v = gEmail(); if (v) acaoAdmin($('gTirar'), 'definirAdmin', [v, false]); };
+  let confirmarLiberar = false;
+  $('gLiberar').onclick = () => {
+    const v = gEmail(); if (!v) return;
+    if (!confirmarLiberar) { confirmarLiberar = true; $('gLiberar').textContent = 'Toque de novo para confirmar'; return; }
+    confirmarLiberar = false;
+    $('gLiberar').textContent = 'Liberar nome (novo cadastro)';
+    acaoAdmin($('gLiberar'), 'liberarAcesso', [v], () => { $('gEmail').value = ''; });
+  };
+  $('aAdd').onclick = () => {
+    const nome = $('aNome').value.trim();
+    if (!nome) { aviso('Informe o nome.'); return; }
+    acaoAdmin($('aAdd'), 'adicionarMembro', [$('aSetor').value, nome], () => { $('aNome').value = ''; });
+  };
+
+  // Atualiza sozinho a cada minuto e ao voltar para o app
+  setInterval(() => {
+    if (!document.hidden && token && !$('modal').classList.contains('on')) carregar();
+  }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && token) carregar(); });
+
+  // Início
+  codigo = memoria.ler('inv_codigo');
+  token = memoria.ler('inv_token');
+  carregar();
 </script>
 </body>
 </html>
